@@ -182,6 +182,8 @@ nav.top-nav {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+  border: none;
+  font-family: inherit;
   cursor: pointer;
   font-size: 0.968rem;
   white-space: nowrap;
@@ -278,9 +280,25 @@ nav.top-nav {
   box-shadow: 0 6px 18px rgba(231, 84, 128, 0.3);
 }
 
-.btn-pink:hover {
+.btn-pink:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(231, 84, 128, 0.4);
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.form-error {
+  background: var(--pink-soft);
+  color: #9e2249;
+  border: 1px solid rgba(231, 84, 128, 0.4);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 16px;
 }
 
 .btn-forest {
@@ -1197,75 +1215,77 @@ footer .pink {
   color: var(--pink);
 }
 
-.heatmap-box {
+.leaflet-heatmap {
   position: relative;
   flex: 1;
-  min-height: 240px;
+  width: 100%;
+  min-height: 290px;
   border-radius: 14px;
   overflow: hidden;
-  background: linear-gradient(135deg, #214e39, #153526);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border: 1px solid var(--line);
+  isolation: isolate;
+  z-index: 1;
 }
 
-.heatmap-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(217, 242, 230, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(217, 242, 230, 0.1) 1px, transparent 1px);
-  background-size: 36px 36px;
+.af-pin-wrap {
+  background: transparent;
+  border: none;
 }
 
-.heat-spot {
-  position: absolute;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  filter: blur(20px);
-  opacity: 0.85;
-  pointer-events: none;
-}
-
-.heat-high {
-  background: radial-gradient(circle, rgba(231, 84, 128, 0.92), rgba(231, 84, 128, 0.25) 60%, transparent 75%);
-}
-
-.heat-mid {
-  background: radial-gradient(circle, rgba(244, 185, 66, 0.85), rgba(244, 185, 66, 0.2) 60%, transparent 75%);
-}
-
-.heat-low {
-  background: radial-gradient(circle, rgba(64, 145, 108, 0.9), rgba(64, 145, 108, 0.2) 60%, transparent 75%);
-}
-
-.heatmap-zone {
-  position: absolute;
-  font-size: 0.72rem;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(217, 242, 230, 0.72);
-  pointer-events: none;
-}
-
-.heatmap-pin {
+.af-pin {
   position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--forest);
-  font-size: 0.82rem;
-  font-weight: 700;
-  padding: 7px 14px;
-  border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  display: block;
+  width: 28px;
+  height: 28px;
+  background: var(--pink);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 4px 12px rgba(27, 67, 50, 0.35);
 }
 
-.heatmap-pin .ico {
+.af-pin-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+}
+
+.af-popup {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  max-width: 220px;
+}
+
+.af-popup strong {
+  color: var(--forest);
+  font-size: 0.88rem;
+}
+
+.af-popup-sub {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+.af-popup-coords {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
   color: var(--pink);
+  margin-top: 4px;
+}
+
+.af-popup-meta {
+  font-size: 0.74rem;
+  color: var(--forest-2);
+  font-weight: 600;
+  margin-top: 4px;
 }
 
 .heatmap-legend {

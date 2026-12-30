@@ -1,27 +1,115 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   DEFAULT_LOCATION_ANALYSIS,
   getLocationAnalysis,
 } from '../data/mockData';
+import { geocodeLocation } from '../api/geocode';
+import { fetchWeather } from '../api/weather';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { BarChart } from '../components/BarChart';
 import { HeatMapCard } from '../components/HeatMapCard';
 import { Icon } from '../components/Icon';
 
+function mergeWeather(base, weather) {
+  if (!weather) return base;
+  return {
+    ...base,
+    temp: weather.temp,
+    tempHint: weather.tempHint,
+    moisture: weather.moisture,
+    moistureHint: weather.moistureHint,
+    humidity: weather.humidity,
+    humidityHint: weather.humidityHint,
+    windSpeed: weather.windSpeed,
+    windHint: weather.windHint,
+    groundLevel: weather.groundLevel,
+    groundHint: weather.groundHint,
+    rainBars: weather.rainBars || base.rainBars,
+    observedAt: weather.observedAt,
+    isLiveWeather: true,
+  };
+}
+
 export function DashboardPage({ userName, unreadCount, onNavigate }) {
   const [locationInput, setLocationInput] = useState(
     DEFAULT_LOCATION_ANALYSIS.location
   );
   const [analysis, setAnalysis] = useState(DEFAULT_LOCATION_ANALYSIS);
+  const [searching, setSearching] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleAnalyze = (event) => {
+  // Load initial boundary outline and live weather for the default location (New Delhi)
+  useEffect(() => {
+    let active = true;
+
+    geocodeLocation(DEFAULT_LOCATION_ANALYSIS.location)
+      .then((geo) => {
+        if (!active || !geo) return;
+        setAnalysis((prev) => {
+          if (prev.location !== DEFAULT_LOCATION_ANALYSIS.location) return prev;
+          return {
+            ...prev,
+            lat: geo.lat,
+            lon: geo.lon,
+            bounds: geo.bounds,
+            geojson: geo.geojson ?? prev.geojson,
+            displayName: geo.displayName,
+          };
+        });
+      })
+      .catch(() => {
+        // Leave default marker in place if offline or backend unavailable
+      });
+
+    fetchWeather(DEFAULT_LOCATION_ANALYSIS.lat, DEFAULT_LOCATION_ANALYSIS.lon)
+      .then((weather) => {
+        if (!active) return;
+        setAnalysis((prev) => {
+          if (prev.location !== DEFAULT_LOCATION_ANALYSIS.location) return prev;
+          return mergeWeather(prev, weather);
+        });
+      })
+      .catch(() => {
+        // Leave fallback values in place if offline or backend unavailable
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleAnalyze = async (event) => {
     event.preventDefault();
-    const next = getLocationAnalysis(locationInput);
-    setAnalysis(next);
-    setLocationInput(next.location);
-    setStatusMsg(`Showing analysis for ${next.location}.`);
+    setErrorMsg('');
+    setStatusMsg('');
+    setSearching(true);
+
+    try {
+      const geo = await geocodeLocation(locationInput);
+      let weather = null;
+      let weatherWarning = '';
+
+      try {
+        weather = await fetchWeather(geo.lat, geo.lon);
+      } catch (wErr) {
+        weatherWarning = ` (${wErr.message})`;
+      }
+
+      const next = mergeWeather(getLocationAnalysis(locationInput, geo), weather);
+      setAnalysis(next);
+      setLocationInput(next.location);
+      setStatusMsg(
+        weather
+          ? `Pinned "${next.displayName}" with live weather data from Open-Meteo.`
+          : `Pinned "${next.displayName}" on the map.${weatherWarning}`
+      );
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setSearching(false);
+    }
   };
 
   const envMetrics = [
@@ -112,16 +200,32 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
                   id="location-input"
                   name="location"
                   type="text"
-                  placeholder="Enter your location (e.g. Bengaluru, Zone B)"
+                  placeholder="Search city, area, or state (e.g. Bengaluru, Mumbai)"
                   value={locationInput}
-                  onChange={(e) => setLocationInput(e.target.value)}
+                  onChange={(e) => {
+                    setLocationInput(e.target.value);
+                    setErrorMsg('');
+                  }}
                 />
               </div>
-              <button type="submit" className="btn btn-pink">
+              <button
+                type="submit"
+                className="btn btn-pink"
+                disabled={searching}
+              >
                 <Icon name="wand-magic-sparkles" />
-                Analyze
+                {searching ? 'Analyzing…' : 'Analyze'}
               </button>
             </div>
+            {errorMsg && (
+              <div
+                className="form-error mt-sm"
+                style={{ marginBottom: 0 }}
+                role="alert"
+              >
+                {errorMsg}
+              </div>
+            )}
             <div role="status" aria-live="polite">
               {statusMsg && (
                 <p className="status-msg">
@@ -135,10 +239,17 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
         {/* 2-part split: Left environmental metrics | Right Heat Map */}
         <div className="grid g-loc">
           <div className="card">
-            <h3 className="flush">
-              <Icon name="temperature-half" />
-              Environmental Conditions
-            </h3>
+            <div className="heatmap-head">
+              <h3 className="flush">
+                <Icon name="temperature-half" />
+                Environmental Conditions
+              </h3>
+              {analysis.isLiveWeather && (
+                <span className="heatmap-badge">
+                  Live · Open-Meteo
+                </span>
+              )}
+            </div>
             <div className="env-grid">
               {envMetrics.map((metric) => (
                 <div
@@ -160,7 +271,15 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
 
           <HeatMapCard
             location={analysis.location}
+            displayName={analysis.displayName}
+            lat={analysis.lat}
+            lon={analysis.lon}
+            bounds={analysis.bounds}
+            geojson={analysis.geojson}
             hotspots={analysis.hotspots}
+            temp={analysis.temp}
+            humidity={analysis.humidity}
+            groundLevel={analysis.groundLevel}
           />
         </div>
 

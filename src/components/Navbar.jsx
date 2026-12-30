@@ -1,7 +1,7 @@
 import { NAV_ITEMS } from '../data/mockData';
 import { Icon } from './Icon';
 
-export function Navbar({ activePage, onNavigate }) {
+export function Navbar({ activePage, user, onNavigate, onLogout }) {
   const handleNavClick = (event, id) => {
     event.preventDefault();
     onNavigate(id);
@@ -34,14 +34,25 @@ export function Navbar({ activePage, onNavigate }) {
             );
           })}
         </div>
-        <a
-          href="#/login"
-          className={`nav-cta${activePage === 'login' ? ' active' : ''}`}
-          aria-current={activePage === 'login' ? 'page' : undefined}
-          onClick={(e) => handleNavClick(e, 'login')}
-        >
-          Login
-        </a>
+        {user ? (
+          <button
+            type="button"
+            className="nav-cta"
+            onClick={onLogout}
+            title={`Signed in as ${user.email}`}
+          >
+            Logout
+          </button>
+        ) : (
+          <a
+            href="#/login"
+            className={`nav-cta${activePage === 'login' ? ' active' : ''}`}
+            aria-current={activePage === 'login' ? 'page' : undefined}
+            onClick={(e) => handleNavClick(e, 'login')}
+          >
+            Login
+          </a>
+        )}
       </div>
     </nav>
   );

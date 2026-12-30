@@ -19,11 +19,46 @@ export const NAV_ITEMS = [
   { id: 'admin', label: 'Admin', icon: 'user-shield' },
 ];
 
-export const ZONES = [
-  'Zone A — North',
-  'Zone B — South',
-  'Zone C — East',
-  'Zone D — West',
+export const INDIAN_STATES = [
+  'Andhra Pradesh',
+  'Arunachal Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Manipur',
+  'Meghalaya',
+  'Mizoram',
+  'Nagaland',
+  'Odisha',
+  'Punjab',
+  'Rajasthan',
+  'Sikkim',
+  'Tamil Nadu',
+  'Telangana',
+  'Tripura',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+];
+
+export const UNION_TERRITORIES = [
+  'Andaman and Nicobar Islands',
+  'Chandigarh',
+  'Dadra and Nagar Haveli and Daman and Diu',
+  'Delhi',
+  'Jammu and Kashmir',
+  'Ladakh',
+  'Lakshadweep',
+  'Puducherry',
 ];
 
 export const READING_CATEGORIES = [
@@ -132,7 +167,12 @@ export const WASTE_BARS = [
 ];
 
 export const DEFAULT_LOCATION_ANALYSIS = {
-  location: 'Zone A — North',
+  location: 'New Delhi',
+  displayName: 'New Delhi, Delhi, India',
+  lat: 28.6139,
+  lon: 77.209,
+  bounds: null,
+  geojson: null,
   temp: '28 °C',
   tempHint: 'Feels warm',
   moisture: '42%',
@@ -147,9 +187,9 @@ export const DEFAULT_LOCATION_ANALYSIS = {
   rainBars: RAIN_BARS,
   wasteBars: WASTE_BARS,
   hotspots: [
-    { x: 66, y: 34, size: 118, level: 'high' },
-    { x: 32, y: 62, size: 108, level: 'mid' },
-    { x: 74, y: 70, size: 84, level: 'low' },
+    { dLat: 0.012, dLon: 0.016, radius: 2200, level: 'high' },
+    { dLat: -0.015, dLon: -0.018, radius: 2600, level: 'mid' },
+    { dLat: -0.012, dLon: 0.022, radius: 2400, level: 'low' },
   ],
 };
 
@@ -161,9 +201,15 @@ function hashLocation(str) {
   return h;
 }
 
-export function getLocationAnalysis(rawLocation) {
-  const location = rawLocation.trim();
-  if (!location || location.toLowerCase() === 'zone a — north') {
+export function getLocationAnalysis(rawLocation, geo = null) {
+  const location = geo?.shortName || rawLocation.trim() || DEFAULT_LOCATION_ANALYSIS.location;
+  const lat = geo?.lat ?? DEFAULT_LOCATION_ANALYSIS.lat;
+  const lon = geo?.lon ?? DEFAULT_LOCATION_ANALYSIS.lon;
+  const displayName = geo?.displayName || location;
+  const bounds = geo?.bounds ?? null;
+  const geojson = geo?.geojson ?? null;
+
+  if (location.toLowerCase() === 'new delhi' && !geo) {
     return DEFAULT_LOCATION_ANALYSIS;
   }
 
@@ -208,6 +254,11 @@ export function getLocationAnalysis(rawLocation) {
 
   return {
     location,
+    displayName,
+    lat,
+    lon,
+    bounds,
+    geojson,
     temp: `${temp} °C`,
     tempHint: temp >= 32 ? 'High heat' : temp <= 24 ? 'Cool' : 'Feels warm',
     moisture: `${moisture}%`,
@@ -222,9 +273,24 @@ export function getLocationAnalysis(rawLocation) {
     rainBars,
     wasteBars,
     hotspots: [
-      { x: 25 + (seed % 50), y: 24 + ((seed >> 2) % 45), size: 118, level: 'high' },
-      { x: 20 + ((seed >> 3) % 60), y: 30 + ((seed >> 4) % 45), size: 108, level: 'mid' },
-      { x: 18 + ((seed >> 5) % 62), y: 22 + ((seed >> 6) % 52), size: 88, level: 'low' },
+      {
+        dLat: ((seed % 30) - 15) * 0.0012,
+        dLon: (((seed >> 2) % 30) - 15) * 0.0012,
+        radius: 2200,
+        level: 'high',
+      },
+      {
+        dLat: (((seed >> 3) % 36) - 18) * 0.0012,
+        dLon: (((seed >> 4) % 36) - 18) * 0.0012,
+        radius: 2600,
+        level: 'mid',
+      },
+      {
+        dLat: (((seed >> 5) % 40) - 20) * 0.0012,
+        dLon: (((seed >> 6) % 40) - 20) * 0.0012,
+        radius: 2400,
+        level: 'low',
+      },
     ],
   };
 }
