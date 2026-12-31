@@ -1,0 +1,504 @@
+{
+  "status": "trained",
+  "version": "1.0.0",
+  "trained_at": "2026-12-31T09:20:04.593798+00:00",
+  "unit": "m bgl",
+  "engine": "numpy-residual-ml",
+  "split_strategy": "chronological (70% train / 15% val / 15% test)",
+  "tuning_cv": "chronological validation selection",
+  "horizons": {
+    "next_observation": {
+      "horizon": "next_observation",
+      "status": "trained",
+      "engine": "numpy-residual-ml",
+      "selected_model": "RidgeDeltaRegressor",
+      "beats_persistence_baseline_val": true,
+      "beats_persistence_baseline_test": false,
+      "model_path": "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\models\\artifacts\\groundwater_model_next_observation.joblib",
+      "feature_columns": [
+        "latitude",
+        "longitude",
+        "rlmsl",
+        "station_code_id",
+        "district_code_id",
+        "month",
+        "year",
+        "day_of_year",
+        "month_sin",
+        "month_cos",
+        "season_code",
+        "gw_lag_1",
+        "gw_lag_2",
+        "gw_lag_3",
+        "gw_delta_1",
+        "gw_rolling_mean_3",
+        "gw_rolling_std_3",
+        "days_since_prev_obs",
+        "station_hist_slope_m_per_yr",
+        "rainfall_30d_mm",
+        "rainfall_60d_mm",
+        "rainfall_90d_mm",
+        "temp_mean_30d_c",
+        "humidity_mean_30d_pct",
+        "latest_mbgl_at_origin"
+      ],
+      "uncertainty_90_half_width_mbgl": 0.0898,
+      "split_counts": {
+        "train": 10269,
+        "val": 2200,
+        "test": 2202
+      },
+      "split_date_ranges": {
+        "train": [
+          "2022-06-20",
+          "2024-07-20"
+        ],
+        "val": [
+          "2024-07-20",
+          "2025-02-10"
+        ],
+        "test": [
+          "2025-02-10",
+          "2025-10-13"
+        ]
+      },
+      "notes": [
+        "Used pure-NumPy residual-delta ML backend (Ridge, RandomForest, GradientBoosting) because host blocked scikit-learn DLLs (ImportError: DLL load failed while importing _online_lda_fast: An Application Control policy has blocked this file.)."
+      ],
+      "comparisons": {
+        "PersistenceBaseline": {
+          "val_metrics": {
+            "mae": 0.0538,
+            "rmse": 0.3566,
+            "r2": 0.9977
+          },
+          "test_metrics": {
+            "mae": 0.0341,
+            "rmse": 0.1336,
+            "r2": 0.9995
+          },
+          "best_params": null
+        },
+        "RidgeDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.0619,
+            "rmse": 0.3514,
+            "r2": 0.9978
+          },
+          "test_metrics": {
+            "mae": 0.0414,
+            "rmse": 0.136,
+            "r2": 0.9995
+          },
+          "best_params": {
+            "alpha": 10.0
+          }
+        },
+        "RandomForestDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.0642,
+            "rmse": 0.3605,
+            "r2": 0.9976
+          },
+          "test_metrics": {
+            "mae": 0.0425,
+            "rmse": 0.143,
+            "r2": 0.9995
+          },
+          "best_params": {
+            "n_estimators": 28,
+            "max_depth": 5,
+            "min_samples_leaf": 20
+          }
+        },
+        "GradientBoostingDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.0681,
+            "rmse": 0.3548,
+            "r2": 0.9977
+          },
+          "test_metrics": {
+            "mae": 0.0423,
+            "rmse": 0.1408,
+            "r2": 0.9995
+          },
+          "best_params": {
+            "n_estimators": 45,
+            "learning_rate": 0.05,
+            "max_depth": 3
+          }
+        }
+      }
+    },
+    "7d": {
+      "horizon": "7d",
+      "status": "trained",
+      "engine": "numpy-residual-ml",
+      "selected_model": "RidgeDeltaRegressor",
+      "beats_persistence_baseline_val": false,
+      "beats_persistence_baseline_test": false,
+      "model_path": "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\models\\artifacts\\groundwater_model_7d.joblib",
+      "feature_columns": [
+        "latitude",
+        "longitude",
+        "rlmsl",
+        "station_code_id",
+        "district_code_id",
+        "month",
+        "year",
+        "day_of_year",
+        "month_sin",
+        "month_cos",
+        "season_code",
+        "gw_lag_1",
+        "gw_lag_2",
+        "gw_lag_3",
+        "gw_delta_1",
+        "gw_rolling_mean_3",
+        "gw_rolling_std_3",
+        "days_since_prev_obs",
+        "station_hist_slope_m_per_yr",
+        "rainfall_30d_mm",
+        "rainfall_60d_mm",
+        "rainfall_90d_mm",
+        "temp_mean_30d_c",
+        "humidity_mean_30d_pct",
+        "latest_mbgl_at_origin"
+      ],
+      "uncertainty_90_half_width_mbgl": 0.2473,
+      "split_counts": {
+        "train": 10064,
+        "val": 2156,
+        "test": 2158
+      },
+      "split_date_ranges": {
+        "train": [
+          "2022-06-20",
+          "2024-07-13"
+        ],
+        "val": [
+          "2024-07-13",
+          "2025-02-07"
+        ],
+        "test": [
+          "2025-02-07",
+          "2025-10-05"
+        ]
+      },
+      "notes": [
+        "Used pure-NumPy residual-delta ML backend (Ridge, RandomForest, GradientBoosting) because host blocked scikit-learn DLLs (ImportError: DLL load failed while importing _online_lda_fast: An Application Control policy has blocked this file.)."
+      ],
+      "comparisons": {
+        "PersistenceBaseline": {
+          "val_metrics": {
+            "mae": 0.1219,
+            "rmse": 0.4102,
+            "r2": 0.9969
+          },
+          "test_metrics": {
+            "mae": 0.1191,
+            "rmse": 0.3799,
+            "r2": 0.9962
+          },
+          "best_params": null
+        },
+        "RidgeDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.1639,
+            "rmse": 0.4233,
+            "r2": 0.9967
+          },
+          "test_metrics": {
+            "mae": 0.1542,
+            "rmse": 0.3869,
+            "r2": 0.996
+          },
+          "best_params": {
+            "alpha": 500.0
+          }
+        },
+        "RandomForestDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.2033,
+            "rmse": 0.5739,
+            "r2": 0.994
+          },
+          "test_metrics": {
+            "mae": 0.1586,
+            "rmse": 0.3986,
+            "r2": 0.9958
+          },
+          "best_params": {
+            "n_estimators": 28,
+            "max_depth": 5,
+            "min_samples_leaf": 20
+          }
+        },
+        "GradientBoostingDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.1549,
+            "rmse": 0.4512,
+            "r2": 0.9963
+          },
+          "test_metrics": {
+            "mae": 0.1314,
+            "rmse": 0.3795,
+            "r2": 0.9962
+          },
+          "best_params": {
+            "n_estimators": 45,
+            "learning_rate": 0.05,
+            "max_depth": 3
+          }
+        }
+      }
+    },
+    "15d": {
+      "horizon": "15d",
+      "status": "trained",
+      "engine": "numpy-residual-ml",
+      "selected_model": "RidgeDeltaRegressor",
+      "beats_persistence_baseline_val": false,
+      "beats_persistence_baseline_test": false,
+      "model_path": "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\models\\artifacts\\groundwater_model_15d.joblib",
+      "feature_columns": [
+        "latitude",
+        "longitude",
+        "rlmsl",
+        "station_code_id",
+        "district_code_id",
+        "month",
+        "year",
+        "day_of_year",
+        "month_sin",
+        "month_cos",
+        "season_code",
+        "gw_lag_1",
+        "gw_lag_2",
+        "gw_lag_3",
+        "gw_delta_1",
+        "gw_rolling_mean_3",
+        "gw_rolling_std_3",
+        "days_since_prev_obs",
+        "station_hist_slope_m_per_yr",
+        "rainfall_30d_mm",
+        "rainfall_60d_mm",
+        "rainfall_90d_mm",
+        "temp_mean_30d_c",
+        "humidity_mean_30d_pct",
+        "latest_mbgl_at_origin"
+      ],
+      "uncertainty_90_half_width_mbgl": 0.4264,
+      "split_counts": {
+        "train": 9826,
+        "val": 2105,
+        "test": 2107
+      },
+      "split_date_ranges": {
+        "train": [
+          "2022-06-20",
+          "2024-07-07"
+        ],
+        "val": [
+          "2024-07-07",
+          "2025-02-05"
+        ],
+        "test": [
+          "2025-02-06",
+          "2025-09-30"
+        ]
+      },
+      "notes": [
+        "Used pure-NumPy residual-delta ML backend (Ridge, RandomForest, GradientBoosting) because host blocked scikit-learn DLLs (ImportError: DLL load failed while importing _online_lda_fast: An Application Control policy has blocked this file.)."
+      ],
+      "comparisons": {
+        "PersistenceBaseline": {
+          "val_metrics": {
+            "mae": 0.1925,
+            "rmse": 0.519,
+            "r2": 0.9951
+          },
+          "test_metrics": {
+            "mae": 0.215,
+            "rmse": 0.6551,
+            "r2": 0.9888
+          },
+          "best_params": null
+        },
+        "RidgeDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.2433,
+            "rmse": 0.5404,
+            "r2": 0.9947
+          },
+          "test_metrics": {
+            "mae": 0.2658,
+            "rmse": 0.6798,
+            "r2": 0.9879
+          },
+          "best_params": {
+            "alpha": 500.0
+          }
+        },
+        "RandomForestDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.2565,
+            "rmse": 0.6419,
+            "r2": 0.9925
+          },
+          "test_metrics": {
+            "mae": 0.2163,
+            "rmse": 0.6388,
+            "r2": 0.9893
+          },
+          "best_params": {
+            "n_estimators": 28,
+            "max_depth": 5,
+            "min_samples_leaf": 20
+          }
+        },
+        "GradientBoostingDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.2561,
+            "rmse": 0.5883,
+            "r2": 0.9937
+          },
+          "test_metrics": {
+            "mae": 0.2132,
+            "rmse": 0.6384,
+            "r2": 0.9893
+          },
+          "best_params": {
+            "n_estimators": 45,
+            "learning_rate": 0.05,
+            "max_depth": 3
+          }
+        }
+      }
+    },
+    "30d": {
+      "horizon": "30d",
+      "status": "trained",
+      "engine": "numpy-residual-ml",
+      "selected_model": "RandomForestDeltaRegressor",
+      "beats_persistence_baseline_val": true,
+      "beats_persistence_baseline_test": true,
+      "model_path": "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\models\\artifacts\\groundwater_model_30d.joblib",
+      "feature_columns": [
+        "latitude",
+        "longitude",
+        "rlmsl",
+        "station_code_id",
+        "district_code_id",
+        "month",
+        "year",
+        "day_of_year",
+        "month_sin",
+        "month_cos",
+        "season_code",
+        "gw_lag_1",
+        "gw_lag_2",
+        "gw_lag_3",
+        "gw_delta_1",
+        "gw_rolling_mean_3",
+        "gw_rolling_std_3",
+        "days_since_prev_obs",
+        "station_hist_slope_m_per_yr",
+        "rainfall_30d_mm",
+        "rainfall_60d_mm",
+        "rainfall_90d_mm",
+        "temp_mean_30d_c",
+        "humidity_mean_30d_pct",
+        "latest_mbgl_at_origin"
+      ],
+      "uncertainty_90_half_width_mbgl": 0.7806,
+      "split_counts": {
+        "train": 9454,
+        "val": 2025,
+        "test": 2027
+      },
+      "split_date_ranges": {
+        "train": [
+          "2022-08-17",
+          "2024-06-26"
+        ],
+        "val": [
+          "2024-06-26",
+          "2025-02-03"
+        ],
+        "test": [
+          "2025-02-03",
+          "2025-09-18"
+        ]
+      },
+      "notes": [
+        "Used pure-NumPy residual-delta ML backend (Ridge, RandomForest, GradientBoosting) because host blocked scikit-learn DLLs (ImportError: DLL load failed while importing _online_lda_fast: An Application Control policy has blocked this file.)."
+      ],
+      "comparisons": {
+        "PersistenceBaseline": {
+          "val_metrics": {
+            "mae": 0.3272,
+            "rmse": 0.9594,
+            "r2": 0.9832
+          },
+          "test_metrics": {
+            "mae": 0.3634,
+            "rmse": 0.9645,
+            "r2": 0.9756
+          },
+          "best_params": null
+        },
+        "RidgeDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.4065,
+            "rmse": 0.9331,
+            "r2": 0.9841
+          },
+          "test_metrics": {
+            "mae": 0.4404,
+            "rmse": 1.0141,
+            "r2": 0.973
+          },
+          "best_params": {
+            "alpha": 10.0
+          }
+        },
+        "RandomForestDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.3593,
+            "rmse": 0.8754,
+            "r2": 0.986
+          },
+          "test_metrics": {
+            "mae": 0.3578,
+            "rmse": 0.9503,
+            "r2": 0.9763
+          },
+          "best_params": {
+            "n_estimators": 36,
+            "max_depth": 7,
+            "min_samples_leaf": 15
+          }
+        },
+        "GradientBoostingDeltaRegressor": {
+          "val_metrics": {
+            "mae": 0.3631,
+            "rmse": 0.8891,
+            "r2": 0.9856
+          },
+          "test_metrics": {
+            "mae": 0.3682,
+            "rmse": 0.9721,
+            "r2": 0.9752
+          },
+          "best_params": {
+            "n_estimators": 65,
+            "learning_rate": 0.05,
+            "max_depth": 4
+          }
+        }
+      }
+    }
+  },
+  "lstm_note": "LSTM is skipped by default on Python 3.13 without TensorFlow/PyTorch or dense daily DWLR telemetry."
+}

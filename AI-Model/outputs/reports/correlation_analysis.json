@@ -1,0 +1,38 @@
+{
+  "status": "ok",
+  "complete_rows_used": 14733,
+  "note": "Negative correlation with rainfall means more rain corresponds to lower m bgl (shallower, recharged groundwater).",
+  "correlations": [
+    {
+      "feature": "rainfall_30d_mm",
+      "pearson_r": -0.0162,
+      "spearman_rho": -0.05,
+      "interpretation": "weak linear association"
+    },
+    {
+      "feature": "rainfall_60d_mm",
+      "pearson_r": -0.0162,
+      "spearman_rho": -0.0568,
+      "interpretation": "weak linear association"
+    },
+    {
+      "feature": "rainfall_90d_mm",
+      "pearson_r": -0.013,
+      "spearman_rho": -0.0546,
+      "interpretation": "weak linear association"
+    },
+    {
+      "feature": "temp_mean_30d_c",
+      "pearson_r": -0.0034,
+      "spearman_rho": 0.0222,
+      "interpretation": "weak linear association"
+    },
+    {
+      "feature": "humidity_mean_30d_pct",
+      "pearson_r": 0.0001,
+      "spearman_rho": -0.0641,
+      "interpretation": "weak linear association"
+    }
+  ],
+  "heatmap_chart": "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\outputs\\charts\\correlation_heatmap.png"
+}

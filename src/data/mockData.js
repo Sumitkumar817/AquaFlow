@@ -2,7 +2,6 @@ export const PAGES = [
   'home',
   'login',
   'dashboard',
-  'readings',
   'alerts',
   'forecast',
   'complaints',
@@ -12,7 +11,6 @@ export const PAGES = [
 export const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: 'house' },
   { id: 'dashboard', label: 'Dashboard', icon: 'chart-line' },
-  { id: 'readings', label: 'Add Readings', icon: 'plus' },
   { id: 'alerts', label: 'Alerts', icon: 'bell' },
   { id: 'forecast', label: 'Forecast', icon: 'wand-magic-sparkles' },
   { id: 'complaints', label: 'Complaints', icon: 'clipboard' },
@@ -294,12 +292,6 @@ export function getLocationAnalysis(rawLocation, geo = null) {
     ],
   };
 }
-
-export const INITIAL_READINGS = [
-  { id: 1, date: '28 Dec 2026', litres: 430, category: 'Bathroom', status: 'Normal' },
-  { id: 2, date: '27 Dec 2026', litres: 505, category: 'Kitchen', status: 'Normal' },
-  { id: 3, date: '26 Dec 2026', litres: 912, category: 'Bathroom', status: 'Flagged anomaly' },
-];
 
 export const INITIAL_ALERTS = [
   {

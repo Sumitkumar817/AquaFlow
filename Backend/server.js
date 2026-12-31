@@ -6,6 +6,7 @@ import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import authRouter from './routes/auth.js';
 import dataRouter from './routes/data.js';
+import groundwaterRouter from './routes/groundwater.js';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5000;
@@ -125,7 +126,7 @@ app.get('/api/weather', async (req, res) => {
       longitude: String(lon),
       current:
         'temperature_2m,relative_humidity_2m,wind_speed_10m,soil_moisture_0_to_1cm,soil_moisture_0_to_7cm',
-      daily: 'precipitation_sum',
+      daily: 'precipitation_sum,et0_fao_evapotranspiration',
       past_days: '6',
       forecast_days: '1',
       timezone: 'auto',
@@ -201,6 +202,16 @@ app.get('/api/weather', async (req, res) => {
     const precip = Array.isArray(data.daily?.precipitation_sum)
       ? data.daily.precipitation_sum.map((v) => Number(v) || 0)
       : [];
+    const et0List = Array.isArray(data.daily?.et0_fao_evapotranspiration)
+      ? data.daily.et0_fao_evapotranspiration.map((v) => Number(v) || 0)
+      : [];
+    const rain7dTotalMm = Number(precip.reduce((a, b) => a + b, 0).toFixed(1));
+    const et07dTotalMm = et0List.length > 0
+      ? Number(et0List.reduce((a, b) => a + b, 0).toFixed(1))
+      : null;
+    const netRecharge7dMm = et07dTotalMm !== null
+      ? Number((rain7dTotalMm - et07dTotalMm).toFixed(1))
+      : null;
     const maxRain = Math.max(...precip, 1);
     const rainBars = times.map((isoDate, idx) => {
       const mm = precip[idx] ?? 0;
@@ -228,7 +239,11 @@ app.get('/api/weather', async (req, res) => {
       windSpeed: Number.isFinite(windVal) ? `${windVal.toFixed(1)} km/h` : 'N/A',
       windHint,
       groundLevel: elevationVal !== null ? `${elevationVal} m` : 'N/A',
+      elevationM: elevationVal,
       groundHint: 'Elevation above sea level',
+      rain7dTotalMm,
+      et07dTotalMm,
+      netRecharge7dMm,
       rainBars: rainBars.length > 0 ? rainBars : null,
       observedAt: cur.time || null,
       timezone: data.timezone || null,
@@ -243,6 +258,7 @@ app.get('/api/weather', async (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
+app.use('/api/groundwater', groundwaterRouter);
 app.use('/api', dataRouter);
 
 app.use((_req, res) => {

@@ -1305,6 +1305,75 @@ footer .pink {
   background: linear-gradient(90deg, #40916c, #f4b942, #e75480);
 }
 
+/* ---------- GROUNDWATER AI PANEL ---------- */
+.gw-horizons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.gw-actual-box {
+  border-left: 4px solid var(--forest-3);
+  align-items: flex-start;
+}
+
+.gw-pred-box {
+  border-left: 4px solid var(--pink);
+  background: var(--pink-soft);
+  align-items: flex-start;
+}
+
+.gw-legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.gw-legend-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.g-charts-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.trend-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: var(--mint-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+.quote-card {
+  background: var(--forest);
+  color: var(--mint);
+  border-radius: 14px;
+  padding: 20px 24px;
+  font-style: italic;
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.guidance-list {
+  margin: 10px 0 0 18px;
+  color: var(--muted);
+  font-size: 0.89rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 @media (max-width: 1024px) {
   .g-charts {
     grid-template-columns: repeat(2, 1fr);
@@ -1332,7 +1401,8 @@ footer .pink {
   .g-dash,
   .g-admin,
   .g-loc,
-  .g-charts {
+  .g-charts,
+  .g-charts-2 {
     grid-template-columns: 1fr;
   }
 

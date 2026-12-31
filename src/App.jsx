@@ -3,16 +3,13 @@ import {
   INITIAL_ADMIN_COMPLAINTS,
   INITIAL_ALERTS,
   INITIAL_COMPLAINTS,
-  INITIAL_READINGS,
 } from './data/mockData';
 import { fetchCurrentUser, logoutUser } from './api/auth';
 import {
   advanceComplaintStatus,
   createComplaint,
-  createReading,
   fetchAlerts,
   fetchComplaints,
-  fetchReadings,
   markAlertRead,
 } from './api/data';
 import { useHashRoute } from './hooks/useHashRoute';
@@ -21,7 +18,6 @@ import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { DashboardPage } from './pages/DashboardPage';
-import { ReadingsPage } from './pages/ReadingsPage';
 import { AlertsPage } from './pages/AlertsPage';
 import { ForecastPage } from './pages/ForecastPage';
 import { ComplaintsPage } from './pages/ComplaintsPage';
@@ -34,7 +30,6 @@ export function App() {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [pendingPage, setPendingPage] = useState(null);
-  const [readings, setReadings] = useState(INITIAL_READINGS);
   const [alerts, setAlerts] = useState(INITIAL_ALERTS);
   const [complaints, setComplaints] = useState(INITIAL_COMPLAINTS);
   const [adminComplaints, setAdminComplaints] = useState(
@@ -72,7 +67,6 @@ export function App() {
   // Load user's MongoDB records whenever authenticated user changes
   useEffect(() => {
     if (!user) {
-      setReadings(INITIAL_READINGS);
       setAlerts(INITIAL_ALERTS);
       setComplaints(INITIAL_COMPLAINTS);
       setAdminComplaints(INITIAL_ADMIN_COMPLAINTS);
@@ -80,10 +74,9 @@ export function App() {
     }
 
     let active = true;
-    Promise.all([fetchReadings(), fetchAlerts(), fetchComplaints()])
-      .then(([rData, aData, cData]) => {
+    Promise.all([fetchAlerts(), fetchComplaints()])
+      .then(([aData, cData]) => {
         if (!active) return;
-        setReadings(rData.readings ?? []);
         setAlerts(aData.alerts ?? []);
         setComplaints(cData.complaints ?? []);
         setAdminComplaints(cData.complaints ?? []);
@@ -128,28 +121,6 @@ export function App() {
     setUser(null);
     setPendingPage(null);
     navigate('login');
-  };
-
-  const handleAddReading = async (reading) => {
-    if (!user) {
-      setReadings((prev) => [reading, ...prev]);
-      return;
-    }
-    try {
-      const data = await createReading({
-        date: reading.date,
-        litres: reading.litres,
-        category: reading.category,
-      });
-      if (data.reading) {
-        setReadings((prev) => [data.reading, ...prev]);
-      }
-      if (data.alert) {
-        setAlerts((prev) => [data.alert, ...prev]);
-      }
-    } catch {
-      setReadings((prev) => [reading, ...prev]);
-    }
   };
 
   const handleMarkAlertRead = async (alertId) => {
@@ -264,10 +235,6 @@ export function App() {
             unreadCount={unreadCount}
             onNavigate={safeNavigate}
           />
-        );
-      case 'readings':
-        return (
-          <ReadingsPage readings={readings} onAddReading={handleAddReading} />
         );
       case 'alerts':
         return (

@@ -5,3 +5,7 @@ dist-ssr
 .DS_Store
 .env
 Backend/data/users.json
+AI-Model/.venv
+AI-Model/**/__pycache__
+AI-Model/datasets/weather_cache
+AI-Model/datasets/processed

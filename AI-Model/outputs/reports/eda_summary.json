@@ -1,0 +1,124 @@
+{
+  "status": "ok",
+  "valid_observations": 14733,
+  "station_count": 31,
+  "district_count": 7,
+  "anomaly_count": 308,
+  "date_range": {
+    "start": "2022-06-19",
+    "end": "2025-10-14"
+  },
+  "overall_depth_mbgl": {
+    "mean": 9.696,
+    "median": 6.518,
+    "min": -1.151,
+    "max": 26.8
+  },
+  "yearly_trend_m_per_year": -0.8632,
+  "monthly_profile": [
+    {
+      "month": 1,
+      "observations": 1313,
+      "mean_mbgl": 9.66,
+      "median_mbgl": 6.465
+    },
+    {
+      "month": 2,
+      "observations": 1286,
+      "mean_mbgl": 9.684,
+      "median_mbgl": 6.492
+    },
+    {
+      "month": 3,
+      "observations": 1512,
+      "mean_mbgl": 9.571,
+      "median_mbgl": 6.618
+    },
+    {
+      "month": 4,
+      "observations": 1613,
+      "mean_mbgl": 9.291,
+      "median_mbgl": 6.625
+    },
+    {
+      "month": 5,
+      "observations": 1623,
+      "mean_mbgl": 9.354,
+      "median_mbgl": 6.763
+    },
+    {
+      "month": 6,
+      "observations": 1422,
+      "mean_mbgl": 9.387,
+      "median_mbgl": 6.929
+    },
+    {
+      "month": 7,
+      "observations": 1178,
+      "mean_mbgl": 9.757,
+      "median_mbgl": 6.985
+    },
+    {
+      "month": 8,
+      "observations": 617,
+      "mean_mbgl": 9.552,
+      "median_mbgl": 5.609
+    },
+    {
+      "month": 9,
+      "observations": 774,
+      "mean_mbgl": 10.11,
+      "median_mbgl": 5.117
+    },
+    {
+      "month": 10,
+      "observations": 981,
+      "mean_mbgl": 9.698,
+      "median_mbgl": 5.753
+    },
+    {
+      "month": 11,
+      "observations": 1201,
+      "mean_mbgl": 10.298,
+      "median_mbgl": 6.743
+    },
+    {
+      "month": 12,
+      "observations": 1213,
+      "mean_mbgl": 10.417,
+      "median_mbgl": 6.762
+    }
+  ],
+  "yearly_profile": [
+    {
+      "year": 2022,
+      "observations": 1207,
+      "mean_mbgl": 12.449,
+      "median_mbgl": 13.181
+    },
+    {
+      "year": 2023,
+      "observations": 4770,
+      "mean_mbgl": 9.171,
+      "median_mbgl": 5.551
+    },
+    {
+      "year": 2024,
+      "observations": 5871,
+      "mean_mbgl": 9.705,
+      "median_mbgl": 7.01
+    },
+    {
+      "year": 2025,
+      "observations": 2885,
+      "mean_mbgl": 9.394,
+      "median_mbgl": 9.107
+    }
+  ],
+  "charts_generated": [
+    "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\outputs\\charts\\district_comparison.png",
+    "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\outputs\\charts\\station_trends.png",
+    "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\outputs\\charts\\monthly_seasonal_patterns.png",
+    "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\outputs\\charts\\yearly_groundwater_changes.png"
+  ]
+}

@@ -1,79 +1,104 @@
 import { useEffect, useState } from 'react';
-import {
-  DEFAULT_LOCATION_ANALYSIS,
-  getLocationAnalysis,
-} from '../data/mockData';
+import { DEFAULT_LOCATION_ANALYSIS } from '../data/mockData';
 import { geocodeLocation } from '../api/geocode';
 import { fetchWeather } from '../api/weather';
+import {
+  fetchGroundwaterStations,
+  predictGroundwater,
+} from '../api/groundwater';
+import { getSeverityMeta, getTrendMeta } from '../utils/groundwaterSeverity';
 import { PageHeader } from '../components/PageHeader';
 import { StatCard } from '../components/StatCard';
 import { BarChart } from '../components/BarChart';
 import { HeatMapCard } from '../components/HeatMapCard';
+import { GroundwaterPanel } from '../components/GroundwaterPanel';
 import { Icon } from '../components/Icon';
-
-function mergeWeather(base, weather) {
-  if (!weather) return base;
-  return {
-    ...base,
-    temp: weather.temp,
-    tempHint: weather.tempHint,
-    moisture: weather.moisture,
-    moistureHint: weather.moistureHint,
-    humidity: weather.humidity,
-    humidityHint: weather.humidityHint,
-    windSpeed: weather.windSpeed,
-    windHint: weather.windHint,
-    groundLevel: weather.groundLevel,
-    groundHint: weather.groundHint,
-    rainBars: weather.rainBars || base.rainBars,
-    observedAt: weather.observedAt,
-    isLiveWeather: true,
-  };
-}
 
 export function DashboardPage({ userName, unreadCount, onNavigate }) {
   const [locationInput, setLocationInput] = useState(
     DEFAULT_LOCATION_ANALYSIS.location
   );
-  const [analysis, setAnalysis] = useState(DEFAULT_LOCATION_ANALYSIS);
+  const [geoState, setGeoState] = useState({
+    location: DEFAULT_LOCATION_ANALYSIS.location,
+    displayName: DEFAULT_LOCATION_ANALYSIS.displayName,
+    lat: DEFAULT_LOCATION_ANALYSIS.lat,
+    lon: DEFAULT_LOCATION_ANALYSIS.lon,
+    bounds: null,
+    geojson: null,
+  });
+  const [weather, setWeather] = useState(null);
+  const [stations, setStations] = useState([]);
+  const [horizon, setHorizon] = useState('30d');
+  const [prediction, setPrediction] = useState(null);
+  const [predictLoading, setPredictLoading] = useState(false);
   const [searching, setSearching] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Load initial boundary outline and live weather for the default location (New Delhi)
+  const runPrediction = async (lat, lon, locationName, targetHorizon) => {
+    setPredictLoading(true);
+    try {
+      const res = await predictGroundwater({
+        latitude: lat,
+        longitude: lon,
+        locationName,
+        forecastHorizon: targetHorizon,
+      });
+      setPrediction(res);
+      return res;
+    } catch (err) {
+      const fallback = err.payload || {
+        status: 'unavailable',
+        message: err.message,
+      };
+      setPrediction(fallback);
+      return fallback;
+    } finally {
+      setPredictLoading(false);
+    }
+  };
+
+  // Load real stations, default Delhi boundary, live weather, and real groundwater data on mount
   useEffect(() => {
     let active = true;
+
+    fetchGroundwaterStations()
+      .then((data) => {
+        if (active && Array.isArray(data?.stations)) {
+          setStations(data.stations);
+        }
+      })
+      .catch(() => {});
 
     geocodeLocation(DEFAULT_LOCATION_ANALYSIS.location)
       .then((geo) => {
         if (!active || !geo) return;
-        setAnalysis((prev) => {
+        setGeoState((prev) => {
           if (prev.location !== DEFAULT_LOCATION_ANALYSIS.location) return prev;
           return {
-            ...prev,
+            location: geo.shortName || prev.location,
+            displayName: geo.displayName || prev.displayName,
             lat: geo.lat,
             lon: geo.lon,
             bounds: geo.bounds,
-            geojson: geo.geojson ?? prev.geojson,
-            displayName: geo.displayName,
+            geojson: geo.geojson ?? null,
           };
         });
       })
-      .catch(() => {
-        // Leave default marker in place if offline or backend unavailable
-      });
+      .catch(() => {});
 
     fetchWeather(DEFAULT_LOCATION_ANALYSIS.lat, DEFAULT_LOCATION_ANALYSIS.lon)
-      .then((weather) => {
-        if (!active) return;
-        setAnalysis((prev) => {
-          if (prev.location !== DEFAULT_LOCATION_ANALYSIS.location) return prev;
-          return mergeWeather(prev, weather);
-        });
+      .then((w) => {
+        if (active) setWeather(w);
       })
-      .catch(() => {
-        // Leave fallback values in place if offline or backend unavailable
-      });
+      .catch(() => {});
+
+    runPrediction(
+      DEFAULT_LOCATION_ANALYSIS.lat,
+      DEFAULT_LOCATION_ANALYSIS.lon,
+      DEFAULT_LOCATION_ANALYSIS.location,
+      '30d'
+    );
 
     return () => {
       active = false;
@@ -88,23 +113,35 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
 
     try {
       const geo = await geocodeLocation(locationInput);
-      let weather = null;
-      let weatherWarning = '';
+      const nextGeo = {
+        location: geo.shortName || locationInput.trim(),
+        displayName: geo.displayName || geo.shortName || locationInput.trim(),
+        lat: geo.lat,
+        lon: geo.lon,
+        bounds: geo.bounds ?? null,
+        geojson: geo.geojson ?? null,
+      };
+      setGeoState(nextGeo);
+      setLocationInput(nextGeo.location);
 
-      try {
-        weather = await fetchWeather(geo.lat, geo.lon);
-      } catch (wErr) {
-        weatherWarning = ` (${wErr.message})`;
+      const [wRes, pRes] = await Promise.allSettled([
+        fetchWeather(geo.lat, geo.lon),
+        runPrediction(geo.lat, geo.lon, nextGeo.location, horizon),
+      ]);
+
+      if (wRes.status === 'fulfilled') {
+        setWeather(wRes.value);
+      } else {
+        setWeather(null);
       }
 
-      const next = mergeWeather(getLocationAnalysis(locationInput, geo), weather);
-      setAnalysis(next);
-      setLocationInput(next.location);
-      setStatusMsg(
-        weather
-          ? `Pinned "${next.displayName}" with live weather data from Open-Meteo.`
-          : `Pinned "${next.displayName}" on the map.${weatherWarning}`
-      );
+      if (pRes.status === 'fulfilled' && pRes.value?.status === 'ok') {
+        setStatusMsg(
+          `Pinned "${nextGeo.displayName}" — matched station ${pRes.value.station.station_name} (${pRes.value.station.distance_km} km away).`
+        );
+      } else {
+        setStatusMsg(`Pinned "${nextGeo.displayName}" on the map.`);
+      }
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -112,36 +149,78 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
     }
   };
 
+  const handleHorizonChange = (nextHorizon) => {
+    setHorizon(nextHorizon);
+    runPrediction(geoState.lat, geoState.lon, geoState.location, nextHorizon);
+  };
+
+  const handlePredictButton = () => {
+    runPrediction(geoState.lat, geoState.lon, geoState.location, horizon);
+  };
+
+  const isPredReady =
+    prediction?.status === 'ok' && prediction.predicted_level_mbgl !== null;
+  const depthMbgl = isPredReady ? prediction.station.latest_actual_mbgl : null;
+  const slopeMPerYr = isPredReady
+    ? prediction.station_analytics?.annual_depletion_slope_m_per_yr ?? null
+    : null;
+  const severity = getSeverityMeta(depthMbgl, slopeMPerYr);
+  const trendMeta = isPredReady
+    ? getTrendMeta(prediction.predicted_deflection_m)
+    : null;
+
+  // Build REAL CSV-driven historical groundwater depth chart (never static mock bars!)
+  const realGwBars = isPredReady
+    ? (prediction.recent_actual_history || []).slice(-10).map((item) => ({
+        label: item.date.slice(5),
+        value: String(item.actual_mbgl),
+        raw: item.actual_mbgl,
+        variant: item.is_anomaly ? 'anom' : undefined,
+      }))
+    : [];
+
+  if (realGwBars.length > 0) {
+    const maxGw = Math.max(...realGwBars.map((b) => b.raw), 1);
+    realGwBars.forEach((b) => {
+      b.height = Math.max(16, Math.round((b.raw / maxGw) * 92));
+    });
+  }
+
+  const realRainBars =
+    Array.isArray(weather?.rainBars) && weather.rainBars.length > 0
+      ? weather.rainBars
+      : null;
+
   const envMetrics = [
     {
       icon: 'temperature-half',
       label: 'Temperature',
-      value: analysis.temp,
-      hint: analysis.tempHint,
+      value: weather?.temp ?? '—',
+      hint: weather?.tempHint ?? 'Awaiting Open-Meteo',
     },
     {
       icon: 'water',
       label: 'Moisture',
-      value: analysis.moisture,
-      hint: analysis.moistureHint,
+      value: weather?.moisture ?? '—',
+      hint: weather?.moistureHint ?? 'Soil moisture',
     },
     {
       icon: 'droplet',
       label: 'Humidity',
-      value: analysis.humidity,
-      hint: analysis.humidityHint,
+      value: weather?.humidity ?? '—',
+      hint: weather?.humidityHint ?? 'Relative humidity',
     },
     {
       icon: 'wind',
       label: 'Wind Speed',
-      value: analysis.windSpeed,
-      hint: analysis.windHint,
+      value: weather?.windSpeed ?? '—',
+      hint: weather?.windHint ?? 'Surface wind',
     },
     {
       icon: 'layer-group',
-      label: 'Ground Level',
-      value: analysis.groundLevel,
-      hint: analysis.groundHint,
+      label: 'Ground Level (Elevation)',
+      value: weather?.groundLevel ?? '—',
+      hint: weather?.groundHint ?? 'Elevation above sea level',
       wide: true,
     },
   ];
@@ -149,41 +228,66 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
   return (
     <main className="page">
       <PageHeader section="Dashboard" title={`Good morning, ${userName} 👋`}>
-        Here&apos;s your water usage at a glance.{' '}
-        <span className="pink">{unreadCount} anomalous days</span> were flagged
-        this month.
+        Real Delhi groundwater telemetry, live weather, and AI forecasts for{' '}
+        <span className="pink">{geoState.location}</span>.{' '}
+        {unreadCount > 0 && (
+          <>
+            <span className="pink">{unreadCount} unread alerts</span> waiting.
+          </>
+        )}
       </PageHeader>
 
       <div className="wrap blocks">
+        {/* Top KPI Cards — 100% driven by real CSV + live Open-Meteo data */}
         <div className="stats">
           <StatCard
-            icon="droplet"
-            label="Total litres (30d)"
-            value="14,280 L"
-            trend="▼ 6% vs last month"
+            icon="water"
+            label="Latest Actual Depth"
+            value={isPredReady ? `${depthMbgl} m bgl` : '—'}
+            trend={
+              isPredReady
+                ? `${prediction.station.station_name} (${prediction.station.latest_observation_date})`
+                : 'No nearby station data'
+            }
+          />
+          <StatCard
+            icon="wand-magic-sparkles"
+            label={`AI Forecast (${horizon})`}
+            value={isPredReady ? `${prediction.predicted_level_mbgl} m bgl` : '—'}
+            trend={
+              isPredReady
+                ? `Target: ${prediction.forecast_date || 'next reading'}`
+                : 'Click Predict below'
+            }
+            highlight={severity.key === 'critical' || severity.key === 'low'}
           />
           <StatCard
             icon="chart-line"
-            label="Daily average"
-            value="476 L"
-            trend="steady"
+            label="Upcoming Trend"
+            value={trendMeta ? trendMeta.key.toUpperCase() : '—'}
+            trend={
+              trendMeta
+                ? `${prediction.predicted_deflection_m > 0 ? '+' : ''}${prediction.predicted_deflection_m} m deflection`
+                : 'Awaiting prediction'
+            }
           />
           <StatCard
-            icon="triangle-exclamation"
-            label="Anomalies"
-            value="2 days"
-            trend="review in Alerts"
-            highlight
-          />
-          <StatCard
-            icon="users"
-            label="Zone average"
-            value="512 L"
-            trend="you're below average 🎉"
+            icon="cloud-rain"
+            label="7-Day Rainfall"
+            value={
+              weather?.rain7dTotalMm !== undefined && weather?.rain7dTotalMm !== null
+                ? `${weather.rain7dTotalMm} mm`
+                : '—'
+            }
+            trend={
+              weather?.netRecharge7dMm !== undefined && weather?.netRecharge7dMm !== null
+                ? `Net (Rain−ET₀): ${weather.netRecharge7dMm > 0 ? '+' : ''}${weather.netRecharge7dMm} mm`
+                : 'Live Open-Meteo'
+            }
           />
         </div>
 
-        {/* Location input + Analyze button */}
+        {/* Location Search + Analyze */}
         <search>
           <form
             className="card location-bar"
@@ -200,7 +304,7 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
                   id="location-input"
                   name="location"
                   type="text"
-                  placeholder="Search city, area, or state (e.g. Bengaluru, Mumbai)"
+                  placeholder="Search area or district (e.g. Najafgarh, Burari, Alipur, Tagore Garden)"
                   value={locationInput}
                   onChange={(e) => {
                     setLocationInput(e.target.value);
@@ -213,7 +317,7 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
                 className="btn btn-pink"
                 disabled={searching}
               >
-                <Icon name="wand-magic-sparkles" />
+                <Icon name="magnifying-glass-location" />
                 {searching ? 'Analyzing…' : 'Analyze'}
               </button>
             </div>
@@ -236,7 +340,40 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
           </form>
         </search>
 
-        {/* 2-part split: Left environmental metrics | Right Heat Map */}
+        {/* Dedicated Predict Upcoming Groundwater Level action & trend banner */}
+        <div className="trend-banner mb">
+          <div>
+            <strong style={{ color: 'var(--forest)', fontSize: '0.95rem' }}>
+              Upcoming Groundwater Level Prediction ({geoState.location})
+            </strong>
+            <div style={{ fontSize: '0.84rem', color: 'var(--muted)', marginTop: '2px' }}>
+              {predictLoading ? (
+                'Calculating upcoming water table direction…'
+              ) : trendMeta ? (
+                <>
+                  <span className={`tag ${trendMeta.badgeClass}`} style={{ marginRight: '8px' }}>
+                    {trendMeta.label}
+                  </span>
+                  {trendMeta.detail}
+                </>
+              ) : (
+                prediction?.message ||
+                'Press Predict to check whether groundwater is decreasing, increasing, or constant.'
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="btn btn-forest btn-sm"
+            disabled={predictLoading}
+            onClick={handlePredictButton}
+          >
+            <Icon name="wand-magic-sparkles" />
+            {predictLoading ? 'Predicting…' : 'Predict Upcoming Level'}
+          </button>
+        </div>
+
+        {/* 2-part split: Left live weather | Right severity-colored boundary map */}
         <div className="grid g-loc">
           <div className="card">
             <div className="heatmap-head">
@@ -244,11 +381,7 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
                 <Icon name="temperature-half" />
                 Environmental Conditions
               </h3>
-              {analysis.isLiveWeather && (
-                <span className="heatmap-badge">
-                  Live · Open-Meteo
-                </span>
-              )}
+              {weather && <span className="heatmap-badge">Live · Open-Meteo</span>}
             </div>
             <div className="env-grid">
               {envMetrics.map((metric) => (
@@ -270,43 +403,72 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
           </div>
 
           <HeatMapCard
-            location={analysis.location}
-            displayName={analysis.displayName}
-            lat={analysis.lat}
-            lon={analysis.lon}
-            bounds={analysis.bounds}
-            geojson={analysis.geojson}
-            hotspots={analysis.hotspots}
-            temp={analysis.temp}
-            humidity={analysis.humidity}
-            groundLevel={analysis.groundLevel}
+            title="Groundwater Level Map"
+            location={geoState.location}
+            displayName={geoState.displayName}
+            lat={geoState.lat}
+            lon={geoState.lon}
+            bounds={geoState.bounds}
+            geojson={geoState.geojson}
+            depthMbgl={depthMbgl}
+            slopeMPerYr={slopeMPerYr}
+            stations={stations}
+            temp={weather?.temp}
+            humidity={weather?.humidity}
+            groundLevel={weather?.groundLevel}
           />
         </div>
 
-        {/* 3 graphs below: Daily Water Consumption, Raining Graph, Water Waste Graph */}
-        <div className="grid g-charts mt">
-          <BarChart
-            icon="chart-column"
-            title="Daily Water Consumption (L)"
-            bars={analysis.consumptionBars}
-            legend={[
-              { variant: 'normal', label: 'Normal day' },
-              { variant: 'anom', label: 'Flagged anomaly' },
-            ]}
-          />
-          <BarChart
-            icon="cloud-rain"
-            title="Raining Graph (mm)"
-            bars={analysis.rainBars}
-            legend={[{ variant: 'rain', label: 'Rainfall' }]}
-          />
-          <BarChart
-            icon="faucet-drip"
-            title="Water Waste Graph (L)"
-            bars={analysis.wasteBars}
-            legend={[{ variant: 'anom', label: 'Estimated waste' }]}
-          />
-        </div>
+        {/* REAL DATA GRAPHS ONLY — auto-hidden when no CSV/API data is present */}
+        {(realGwBars.length > 0 || realRainBars) ? (
+          <div
+            className={`grid mt ${
+              realGwBars.length > 0 && realRainBars ? 'g-charts-2' : ''
+            }`}
+          >
+            {realGwBars.length > 0 && (
+              <BarChart
+                icon="chart-column"
+                title={`Actual Groundwater Depth — ${prediction.station.station_name} (m bgl)`}
+                bars={realGwBars}
+                legend={[
+                  { variant: 'normal', label: 'Daily CSV reading' },
+                  { variant: 'anom', label: 'Flagged anomaly' },
+                ]}
+              />
+            )}
+            {realRainBars && (
+              <BarChart
+                icon="cloud-rain"
+                title="Raining Graph — Last 7 Days (mm)"
+                bars={realRainBars}
+                legend={[{ variant: 'rain', label: 'Open-Meteo Rainfall' }]}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="note mt" role="status">
+            <Icon name="circle-info" />
+            <span>
+              No real CSV groundwater graph data available for{' '}
+              <b>{geoState.location}</b>. Static/placeholder graphs are hidden.
+            </span>
+          </div>
+        )}
+
+        {/* Full AI Groundwater Panel with interactive view buttons */}
+        <GroundwaterPanel
+          location={geoState.location}
+          horizon={horizon}
+          onHorizonChange={handleHorizonChange}
+          onPredict={handlePredictButton}
+          prediction={prediction}
+          predictLoading={predictLoading}
+          elevationM={weather?.elevationM ?? null}
+          rain7dTotalMm={weather?.rain7dTotalMm ?? null}
+          et07dTotalMm={weather?.et07dTotalMm ?? null}
+          netRecharge7dMm={weather?.netRecharge7dMm ?? null}
+        />
 
         <div className="grid g2 mt">
           <div className="card card-forest">
@@ -318,33 +480,29 @@ export function DashboardPage({ userName, unreadCount, onNavigate }) {
               <button
                 type="button"
                 className="btn btn-pink btn-sm"
-                onClick={() => onNavigate('readings')}
+                onClick={() => onNavigate('alerts')}
               >
-                <Icon name="plus" />
-                Add reading
+                <Icon name="bell" />
+                Open Alerts &amp; Solutions
               </button>
               <button
                 type="button"
                 className="btn btn-sm btn-dark-soft"
-                onClick={() => onNavigate('alerts')}
+                onClick={() => onNavigate('forecast')}
               >
-                <Icon name="bell" />
-                View alerts
+                <Icon name="wand-magic-sparkles" />
+                View Forecast
               </button>
             </div>
           </div>
           <div className="note">
             <Icon name="circle-info" />
             <span>
-              Thursday&apos;s spike of <b>912 L</b> is 2.4× your average — often
-              a sign of a leaking tap or running cistern.{' '}
-              <button
-                type="button"
-                className="inline-btn pink"
-                onClick={() => onNavigate('complaints')}
-              >
-                Check your complaint options.
-              </button>
+              <b>Severity guide:</b> Regions highlighted{' '}
+              <b style={{ color: '#9b111e' }}>dark red</b> on the map indicate
+              very low/critical groundwater (≥18 m bgl or rapid decline), while{' '}
+              <b style={{ color: '#1b7a43' }}>green</b> indicates normal depth
+              (&lt;7 m bgl).
             </span>
           </div>
         </div>

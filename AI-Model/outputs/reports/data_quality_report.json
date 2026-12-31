@@ -1,0 +1,169 @@
+{
+  "status": "ok",
+  "strict_delhi_ncr": true,
+  "files": [
+    {
+      "file": "gwl_tel_6_hourly_delhi_sw_gw_dl_2021_2025.csv",
+      "status": "loaded",
+      "rows": 173132,
+      "dtypes": {
+        "SlNo": "int64",
+        "Station": "str",
+        "Agency": "str",
+        "State LGD Code": "int64",
+        "State": "str",
+        "District LGD Code": "int64",
+        "District": "str",
+        "Tehsil": "str",
+        "Block": "str",
+        "Village": "str",
+        "River": "str",
+        "Basin": "str",
+        "Tributary": "str",
+        "Subtributary": "str",
+        "SubSubtributary": "str",
+        "Local River": "str",
+        "Latitude": "float64",
+        "Longitude": "float64",
+        "RL_MSL": "float64",
+        "Data Acquisition Time": "str",
+        "Groundwater Level Telemetry 6 Hourly (meter)": "float64"
+      },
+      "missing_values": {
+        "SlNo": 0,
+        "Station": 0,
+        "Agency": 0,
+        "State LGD Code": 0,
+        "State": 0,
+        "District LGD Code": 0,
+        "District": 0,
+        "Tehsil": 0,
+        "Block": 0,
+        "Village": 0,
+        "River": 0,
+        "Basin": 0,
+        "Tributary": 0,
+        "Subtributary": 0,
+        "SubSubtributary": 0,
+        "Local River": 0,
+        "Latitude": 0,
+        "Longitude": 0,
+        "RL_MSL": 173132,
+        "Data Acquisition Time": 0,
+        "Groundwater Level Telemetry 6 Hourly (meter)": 0
+      },
+      "mapped_columns": {
+        "Station": "station_name",
+        "Agency": "agency",
+        "State": "state",
+        "District": "district",
+        "Tehsil": "tehsil",
+        "Block": "block",
+        "Village": "village",
+        "River": "river_basin",
+        "Latitude": "latitude",
+        "Longitude": "longitude",
+        "RL_MSL": "rlmsl",
+        "Data Acquisition Time": "acquisition_time",
+        "Groundwater Level Telemetry 6 Hourly (meter)": "groundwater_level"
+      },
+      "detected_unit": "m bgl"
+    }
+  ],
+  "total_raw_rows": 173132,
+  "rows_excluded_outside_delhi_ncr": 0,
+  "duplicate_rows_removed": 0,
+  "invalid_date_rows": 0,
+  "sentinel_and_error_counts": {
+    "zero_placeholder_rows": 112496,
+    "sentinel_999_rows": 1319,
+    "extreme_abs_gt_150_rows": 1,
+    "pre_calibration_positive_jump_rows": 1763
+  },
+  "coordinate_repairs": [
+    {
+      "station": "Tagore Garden_1",
+      "field": "longitude",
+      "from": 77120175.0,
+      "to": 77.120175,
+      "reason": "missing_decimal_point"
+    },
+    {
+      "station": "Bawana Wtp",
+      "field": "longitude",
+      "from": 7.057178,
+      "to": 77.057178,
+      "reason": "missing_leading_7"
+    }
+  ],
+  "suspect_coordinates_preserved": [
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_HIRANKI_HIRANKI_11500",
+      "station_name": "New Delhi Hiranki Hiranki 11500",
+      "latitude": 28.799725,
+      "longitude": 77.863054
+    },
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_HIRANKI_HIRANKI_13500",
+      "station_name": "New Delhi Hiranki Hiranki 13500",
+      "latitude": 28.874166,
+      "longitude": 77.70472
+    },
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_HIRANKI_HIRANKI_14500",
+      "station_name": "New Delhi Hiranki Hiranki 14500",
+      "latitude": 28.478332,
+      "longitude": 77.448893
+    },
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_HIRANKI_HIRANKI_16000",
+      "station_name": "New Delhi Hiranki Hiranki 16000",
+      "latitude": 28.790555,
+      "longitude": 77.462778
+    },
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_JAGATPUR_JAGATPUR_RD1450",
+      "station_name": "New Delhi Jagatpur Jagatpur Rd1450",
+      "latitude": 28.7432,
+      "longitude": 77.7138
+    },
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_JAGATPUR_JAGATPUR_RD2800",
+      "station_name": "New Delhi Jagatpur Jagatpur Rd2800",
+      "latitude": 28.716111,
+      "longitude": 77.83278
+    },
+    {
+      "station_id": "NEW_DELHI_NEW_DELHI_JAGATPUR_JAGATPUR_RD3750",
+      "station_name": "New Delhi Jagatpur Jagatpur Rd3750",
+      "latitude": 28.697777,
+      "longitude": 77.665558
+    }
+  ],
+  "sign_conventions_summary": {
+    "negated_negative_depth_stations": 17,
+    "positive_depth_stations": 14,
+    "stations_with_no_valid_readings": 65
+  },
+  "raw_median_gap_days": 0.25,
+  "aggregated_to_daily": true,
+  "raw_valid_observations": 56203,
+  "cleaned_rows": 14733,
+  "valid_observations": 14733,
+  "flagged_anomaly_rows_preserved": 308,
+  "unique_stations": 31,
+  "unique_districts": 7,
+  "date_range": {
+    "start": "2022-06-19",
+    "end": "2025-10-14"
+  },
+  "observation_gap_days": {
+    "median": 1.0,
+    "p25": 1.0,
+    "p75": 1.0
+  },
+  "unit_verification_counts": {
+    "m bgl": 14733
+  },
+  "output_file": "C:\\Users\\user\\Desktop\\Water project\\AI-Model\\datasets\\processed\\groundwater_cleaned.csv"
+}
